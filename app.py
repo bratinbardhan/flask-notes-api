@@ -13,13 +13,20 @@ def health():
 @app.get("/notes")
 def list_notes():
     tag = request.args.get("tag")
+    q = request.args.get("q")
+    query = "SELECT * FROM notes WHERE 1=1"
+    params = []
+    if tag:
+        query += " AND tag = ?"
+        params.append(tag.lower())
+    if q:
+        query += " AND (title LIKE ? OR body LIKE ?)"
+        like = f"%{q}%"
+        params.extend([like, like])
+    query += " ORDER BY id DESC"
+
     with get_conn() as conn:
-        if tag:
-            rows = conn.execute(
-                "SELECT * FROM notes WHERE tag = ? ORDER BY id DESC", (tag.lower(),)
-            ).fetchall()
-        else:
-            rows = conn.execute("SELECT * FROM notes ORDER BY id DESC").fetchall()
+        rows = conn.execute(query, params).fetchall()
     return jsonify([dict(r) for r in rows])
 
 
@@ -49,6 +56,24 @@ def create_note():
         )
         row = conn.execute("SELECT * FROM notes WHERE id = ?", (cur.lastrowid,)).fetchone()
     return jsonify(dict(row)), 201
+
+
+@app.patch("/notes/<int:note_id>")
+def update_note(note_id):
+    data = request.get_json(silent=True) or {}
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
+        if not row:
+            return jsonify({"error": "not found"}), 404
+        title = (data.get("title") or row["title"]).strip()
+        body = (data.get("body") or row["body"]).strip()
+        tag = (data.get("tag") or row["tag"]).strip().lower()
+        conn.execute(
+            "UPDATE notes SET title = ?, body = ?, tag = ? WHERE id = ?",
+            (title, body, tag, note_id),
+        )
+        updated = conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
+    return jsonify(dict(updated))
 
 
 @app.delete("/notes/<int:note_id>")
