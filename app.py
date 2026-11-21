@@ -10,6 +10,14 @@ def create_app(db_path=DB_PATH):
     def health():
         return jsonify({"status": "ok"})
 
+    @app.get("/tags")
+    def list_tags():
+        with get_conn(db_path) as conn:
+            rows = conn.execute(
+                "SELECT tag, COUNT(*) AS count FROM notes GROUP BY tag ORDER BY count DESC"
+            ).fetchall()
+        return jsonify([dict(r) for r in rows])
+
     @app.get("/notes")
     def list_notes():
         tag = request.args.get("tag")
