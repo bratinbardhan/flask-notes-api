@@ -23,6 +23,17 @@ class NotesApiTest(unittest.TestCase):
         self.assertEqual(got.status_code, 200)
         self.assertEqual(got.get_json()["title"], "BFS")
 
+    def test_filter_and_delete(self):
+        r1 = self.client.post("/notes", json={"title": "Joins", "body": "Inner vs Left", "tag": "dbms"})
+        nid = r1.get_json()["id"]
+        self.client.post("/notes", json={"title": "DFS", "body": "Recursion stack", "tag": "dsa"})
+
+        filtered = self.client.get("/notes?tag=dbms").get_json()
+        self.assertEqual(len(filtered), 1)
+
+        del_resp = self.client.delete(f"/notes/{nid}")
+        self.assertEqual(del_resp.status_code, 200)
+
     def test_validation_error(self):
         resp = self.client.post("/notes", json={"title": "Only title"})
         self.assertEqual(resp.status_code, 400)
