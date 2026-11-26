@@ -20,3 +20,4 @@ def init_db(db_path=DB_PATH):
     )
     with get_conn(db_path) as conn:
         conn.execute(sql)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_notes_tag ON notes(tag)")
