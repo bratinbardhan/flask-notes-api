@@ -19,4 +19,10 @@ def export_markdown(tag=None):
 
 if __name__ == "__main__":
     tag_arg = sys.argv[1] if len(sys.argv) > 1 else None
-    print(export_markdown(tag_arg))
+    content = export_markdown(tag_arg)
+    if len(sys.argv) > 2:
+        with open(sys.argv[2], "w", encoding="utf-8") as f:
+            f.write(content)
+        print(f"Wrote {sys.argv[2]}")
+    else:
+        print(content)
