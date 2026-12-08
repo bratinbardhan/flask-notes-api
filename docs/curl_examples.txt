@@ -6,3 +6,9 @@ curl -X POST http://127.0.0.1:5000/notes -H "Content-Type: application/json" -d 
 
 # List notes by tag
 curl "http://127.0.0.1:5000/notes?tag=os"
+
+# Update a note
+curl -X PATCH http://127.0.0.1:5000/notes/1 -H "Content-Type: application/json" -d '{"tag":"systems"}'
+
+# Delete a note
+curl -X DELETE http://127.0.0.1:5000/notes/1
