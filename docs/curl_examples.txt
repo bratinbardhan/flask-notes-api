@@ -1,0 +1,8 @@
+# Health check
+curl http://127.0.0.1:5000/health
+
+# Create a note
+curl -X POST http://127.0.0.1:5000/notes -H "Content-Type: application/json" -d '{"title":"Paging","body":"Fixed-size memory blocks","tag":"os"}'
+
+# List notes by tag
+curl "http://127.0.0.1:5000/notes?tag=os"
